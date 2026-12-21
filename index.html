@@ -18,8 +18,8 @@
 <div class="stat"><div class="stathead"><span>Happiness</span><b id="happyN"></b></div><div class="bar"><div id="happyB" class="fill gold"></div></div></div>
 <div class="stat"><div class="stathead"><span>Smarts</span><b id="smartN"></b></div><div class="bar"><div id="smartB" class="fill blue"></div></div></div>
 <div class="stat"><div class="stathead"><span>Looks</span><b id="looksN"></b></div><div class="bar"><div id="looksB" class="fill red"></div></div></div>
-<div class="stat"><div class="stathead"><span>Discipline</span><b id="disciplineN"></b></div><div class="bar"><div id="disciplineB" class="fill purple"></div></div></div>
-<div class="line"></div><div class="row"><span class="muted">Cash</span><b class="money" id="cash"></b></div><div class="row"><span class="muted">Net worth</span><b class="money" id="networth"></b></div><div class="row"><span class="muted">Annual income</span><b id="income"></b></div>
+<div class="stat"><div class="stathead"><span>Discipline</span><b id="disciplineN"></b></div><div class="bar"><div id="disciplineB" class="fill purple"></div></div></div><div class="stat"><div class="stathead"><span>Stress</span><b id="stressN"></b></div><div class="bar"><div id="stressB" class="fill red"></div></div></div><div class="stat"><div class="stathead"><span>Hunger</span><b id="hungerN"></b></div><div class="bar"><div id="hungerB" class="fill gold"></div></div></div><div class="stat"><div class="stathead"><span>Energy</span><b id="energyN"></b></div><div class="bar"><div id="energyB" class="fill blue"></div></div></div><div class="stat"><div class="stathead"><span>Hygiene</span><b id="hygieneN"></b></div><div class="bar"><div id="hygieneB" class="fill purple"></div></div></div>
+<div class="line"></div><div class="row"><span class="muted">Cash</span><b class="money" id="cash"></b></div><div class="row"><span class="muted">Debt</span><b style="color:var(--red)" id="debt"></b></div><div class="row"><span class="muted">Net worth</span><b class="money" id="networth"></b></div><div class="row"><span class="muted">Annual income</span><b id="income"></b></div>
 </div></aside>
 <section class="panel">
 <div class="row"><div><div class="title" id="headline"></div><div class="muted tiny" id="subhead"></div></div><button id="ageBtn" class="primary">Age up →</button></div>
@@ -70,31 +70,75 @@ const events=[
 const achievements=[
 ["first-job","First paycheck",x=>x.job>0],["higher-learning","Graduate",x=>x.education==="University"],["homeowner","Home sweet home",x=>x.house],["wheels","Four wheels",x=>x.car],["family","Family person",x=>x.children>0],["married","I do",x=>x.married],["millionaire","Seven figures",x=>x.netWorth>=1000000],["survivor","A long journey",x=>x.age>=80],["clean-record","Straight and narrow",x=>x.age>=30&&x.criminalRecord===0],["founder","Founder",x=>x.business>0],["investor","Market participant",x=>x.investments>0],["worldly","Well travelled",x=>x.trips>=5]
 ];
-function fresh(name,country){return {name,country,age:0,year:2026,health:100,happy:82,smart:50,looks:50,discipline:50,money:0,job:0,education:"None",partner:null,partnerAge:0,married:false,children:0,friends:1,parents:["Mother","Father"],siblings:0,house:false,car:false,houseValue:0,carValue:0,investments:0,investmentBasis:0,business:0,businessProfit:0,criminalRecord:0,prison:0,yearsServed:0,alive:true,events:[],achievements:[],promoChance:0,trips:0,lifeIncome:0,lifeExpenses:0,lifeActions:0,relationships:[],cause:"",netWorth:0};}
+function fresh(name,country){return {name,country,difficulty:"hard",age:0,year:2026,health:100,happy:82,smart:50,looks:50,discipline:50,stress:8,hunger:15,energy:85,hygiene:90,mental:82,money:0,debt:0,job:0,education:"None",grades:65,attendance:90,condition:null,conditionSeverity:0,medicalBills:0,partner:null,partnerAge:0,married:false,children:0,childrenData:[],generation:1,lineage:[],inheritedFrom:null,friends:1,parents:[{name:"Mother",age:27,health:90,alive:true,wealth:rand(0,5000)},{name:"Father",age:29,health:90,alive:true,wealth:rand(0,7000)}],siblings:0,familyMembers:[],will:null,inheritance:0,house:false,car:false,houseValue:0,carValue:0,investments:0,investmentBasis:0,business:0,businessProfit:0,criminalRecord:0,prison:0,yearsServed:0,alive:true,events:[],achievements:[],promoChance:0,trips:0,lifeIncome:0,lifeExpenses:0,lifeActions:0,relationships:[],cause:"",netWorth:0};}
 function log(msg,type="info"){s.events.unshift({msg,type,age:s.age,year:s.year});s.events=s.events.slice(0,100);}
 function notify(t){$("toast").textContent=t;$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),2100);}
 function save(){if(s){localStorage.setItem("lifepath-expanded",JSON.stringify(s));notify("Game saved on this device.");}}
-function load(){try{const raw=localStorage.getItem("lifepath-expanded");if(raw){s=JSON.parse(raw);$("continueBtn").classList.remove("hidden");}}catch(e){s=null;}}
+function load(){try{const raw=localStorage.getItem("lifepath-expanded");if(raw){s=JSON.parse(raw);if(s.stress===undefined)s.stress=10;if(!Array.isArray(s.childrenData))s.childrenData=[];if(!s.generation)s.generation=1;if(!Array.isArray(s.lineage))s.lineage=[];if(s.debt===undefined)s.debt=0;if(!s.difficulty)s.difficulty="hard";if(s.hunger===undefined)s.hunger=15;if(s.energy===undefined)s.energy=85;if(s.hygiene===undefined)s.hygiene=90;if(s.mental===undefined)s.mental=82;if(s.grades===undefined)s.grades=65;if(s.attendance===undefined)s.attendance=90;if(!Array.isArray(s.parents)||typeof s.parents[0]==="string")s.parents=[{name:"Mother",age:40,health:80,alive:true,wealth:0},{name:"Father",age:42,health:80,alive:true,wealth:0}];if(!Array.isArray(s.familyMembers))s.familyMembers=[];$("continueBtn").classList.remove("hidden");}}catch(e){s=null;}}
 function openModal(content){$("modalContent").innerHTML=content;$("modal").classList.remove("hidden");}
 function closeModal(){$("modal").classList.add("hidden");}
-function createPrompt(){openModal(`<h2 style="margin-top:0">Create your character</h2><label>First name</label><input id="newName" maxlength="22" placeholder="Alex"><label>Country</label><select id="newCountry"><option>Romania</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Germany</option><option>France</option><option>Japan</option><option>Brazil</option><option>India</option></select><label>Starting background</label><select id="background"><option value="balanced">Ordinary upbringing</option><option value="wealthy">Comfortable family (+$20,000)</option><option value="humble">Modest beginnings (+discipline)</option><option value="gifted">Gifted student (+smarts)</option></select><div class="line"></div><div class="modal-actions"><button onclick="closeModal()">Cancel</button><button class="primary" id="confirmCreate">Begin life</button></div>`);$("confirmCreate").onclick=()=>{let n=$("newName").value.trim()||"Alex",c=$("newCountry").value,b=$("background").value;s=fresh(n,c);if(b==="wealthy")s.money=20000;if(b==="humble")s.discipline=62;if(b==="gifted")s.smart=68;log(`${n} was born in ${c}. The story begins.`, "good");closeModal();render();};}
+function createPrompt(){openModal(`<h2 style="margin-top:0">Create your character</h2><label>First name</label><input id="newName" maxlength="22" placeholder="Alex"><label>Country</label><select id="newCountry"><option>Romania</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Germany</option><option>France</option><option>Japan</option><option>Brazil</option><option>India</option></select><label>Starting background</label><select id="background"><option value="balanced">Ordinary upbringing</option><option value="wealthy">Comfortable family (+$20,000)</option><option value="humble">Modest beginnings (+discipline)</option><option value="gifted">Gifted student (+smarts)</option></select><label>Difficulty</label><select id="difficulty"><option value="hard" selected>Hard — tighter finances</option><option value="normal">Normal — balanced</option><option value="brutal">Brutal — unforgiving</option></select><div class="line"></div><div class="modal-actions"><button onclick="closeModal()">Cancel</button><button class="primary" id="confirmCreate">Begin life</button></div>`);$("confirmCreate").onclick=()=>{let n=$("newName").value.trim()||"Alex",c=$("newCountry").value,b=$("background").value,d=$("difficulty").value;s=fresh(n,c);s.difficulty=d;if(b==="wealthy")s.money=20000;if(b==="humble")s.discipline=62;if(b==="gifted")s.smart=68;log(`${n} was born in ${c}. The story begins.`, "good");closeModal();render();};}
 function doAction(fn){if(!s||!s.alive)return;fn();s.lifeActions++;s.money=Math.max(-50000,s.money);checkAchievements();render();}
 function action(container,title,desc,fn,cls=""){let b=document.createElement("button");b.className="action "+cls;b.innerHTML=`<b>${title}</b><small>${desc}</small>`;b.onclick=()=>doAction(fn);$(container).appendChild(b);}
 function stat(k){return Math.round(s[k]);}
-function netWorth(){return s.money+(s.house?s.houseValue:0)+(s.car?s.carValue:0)+s.investments+(s.business?Math.max(0,s.business*18000):0);}
+function netWorth(){return s.money+(s.house?s.houseValue:0)+(s.car?s.carValue:0)+s.investments+(s.business?Math.max(0,s.business*18000):0)-(s.debt||0);}
+function diff(){return ({normal:1,hard:1.35,brutal:1.8})[s.difficulty||"hard"]||1.35;}
+function addDebt(amount,reason){s.debt=(s.debt||0)+amount;log(`${reason} You now owe ${money(s.debt)}.`,"bad");}
+function payCost(amount,reason){let cost=Math.round(amount*diff());if(s.money>=cost){s.money-=cost;s.lifeExpenses=(s.lifeExpenses||0)+cost;return true;}let shortfall=cost-s.money;s.money=0;addDebt(shortfall,`${reason} You could not cover the full cost.`);s.lifeExpenses=(s.lifeExpenses||0)+cost;return false;}
 function checkAchievements(){s.netWorth=netWorth();for(const [id,label,fn] of achievements){if(!s.achievements.includes(id)&&fn(s)){s.achievements.push(id);log(`Achievement unlocked: ${label}!`,"special");}}}
+function monthlyLivingCost(){
+ const dependants=(s.childrenData||[]).filter(c=>c.alive&&c.age<18).length;
+ const base=s.age<18?180:((s.house?875:710)+(s.car?145:0)+(s.married?100:0)+dependants*185);
+ return Math.round(base*diff());
+}
+function needValue(v){return clamp(v);}
+function addCondition(name,severity=1){s.condition=name;s.conditionSeverity=severity;s.health=clamp(s.health-4*severity);log(`You developed ${name.toLowerCase()}. Medical care may be necessary.`,"bad");}
+function familyTick(){
+ (s.parents||[]).forEach(p=>{if(!p.alive)return;p.age++;p.health=clamp(p.health-rand(0,3)-(p.age>65?rand(1,4):0));if(p.health<=0||p.age>95){p.alive=false;log(`${p.name} passed away at age ${p.age}.`,"bad");if(p.wealth>0){let share=Math.round(p.wealth/Math.max(1,(s.siblings+1)));s.inheritance+=share;s.money+=share;log(`You inherited ${money(share)} from ${p.name}.`,"good");}}});
+ (s.familyMembers||[]).forEach(f=>{if(f.alive){f.age++;f.health=clamp(f.health-rand(0,2)-(f.age>65?rand(1,4):0));if(f.health<=0){f.alive=false;log(`${f.name}, your ${f.role.toLowerCase()}, passed away.`,"bad");}}});
+ (s.childrenData||[]).forEach(ch=>{
+  if(!ch.alive)return;
+  ch.age++;ch.health=clamp(ch.health-rand(0,2)-(ch.age>65?rand(1,4):0));
+  ch.happiness=clamp(ch.happiness+rand(-3,3));
+  ch.smarts=clamp(ch.smarts+(ch.age<22?rand(0,2):rand(-1,1)));
+  if(ch.age===6)log(`${ch.name} started primary school.`,"info");
+  if(ch.age===13)log(`${ch.name} entered their teenage years. Their personality is ${ch.personality.toLowerCase()}.`,"info");
+  if(ch.age===18){log(`${ch.name} became an adult and can begin building an independent life.`,"good");if(ch.grades>=55&&Math.random()<.8){ch.education="High school";log(`${ch.name} graduated from high school.`,"good");}}
+  if(ch.age>=16&&ch.education==="None"&&ch.grades>=55&&Math.random()<.25){ch.education="High school";log(`${ch.name} graduated from high school.`,"good");}
+  if(ch.age>=18){
+   if(!ch.job&&Math.random()<.45){ch.job=ch.education==="University"&&ch.smarts>65?6:ch.smarts>55?3:1;log(`${ch.name} found a job as a ${jobs[ch.job].name.toLowerCase()}.`,"good");}
+   if(ch.job){let income=Math.round(jobs[ch.job].salary/12*.72);ch.savings=Math.max(0,(ch.savings||0)+income-rand(250,650));}
+   if(!ch.partner&&ch.age>=20&&Math.random()<.12){ch.partner=pick(["Alex","Jamie","Robin","Cameron","Drew","Ari"]);log(`${ch.name} started a relationship with ${ch.partner}.`,"info");}
+   if(ch.partner&&!ch.married&&ch.age>=24&&Math.random()<.06){ch.married=true;log(`${ch.name} married ${ch.partner}.`,"good");}
+   if(ch.partner&&ch.age>=25&&ch.childrenData.length<2&&Math.random()<.035){let grandchild={id:Date.now()+Math.random(),name:pick(["Mila","Theo","Ella","Adam","Nora","Mateo"]),age:0,health:100,happiness:75,smarts:rand(40,70),grades:rand(50,85),education:"None",personality:pick(["Curious","Ambitious","Creative","Sensitive","Bold","Thoughtful"]),job:0,savings:0,partner:null,married:false,childrenData:[],alive:true};ch.childrenData.push(grandchild);log(`${ch.name} welcomed a child, ${grandchild.name}. You became a grandparent.`,"special");}
+  }
+  if(ch.age>70&&Math.random()<.04){ch.health=clamp(ch.health-12);log(`${ch.name} is experiencing age-related health problems.`,"bad");}
+  (ch.childrenData||[]).forEach(gc=>{if(!gc.alive)return;gc.age++;gc.health=clamp(gc.health-rand(0,2)-(gc.age>70?rand(1,3):0));if(gc.age===18)log(`${gc.name}, your grandchild, became an adult.`,"good");if(gc.health<=0||gc.age>=100){gc.alive=false;log(`${gc.name}, your grandchild, passed away.`,"bad");}});
+  if(ch.health<=0||ch.age>=100){ch.alive=false;log(`${ch.name} passed away at age ${ch.age}.`,"bad");}
+  if(Math.random()<.025){ch.happiness=clamp(ch.happiness-8);log(`${ch.name} is going through a difficult period. They could use your support.`,"bad");}
+ });
+ if(s.partner&&Math.random()<.018){s.happy=clamp(s.happy-8);s.stress=clamp(s.stress+6);log(`${s.partner} has been feeling distant. Your relationship needs attention.`,"bad");}
+ if(s.children>0&&Math.random()<.025){s.money-=rand(100,500)*s.children;log("A child-related expense arrived unexpectedly.","bad");}
+}
+function monthlyEvent(){
+ const roll=Math.random();
+ if(roll<.018){let bill=rand(250,1600)*diff();s.money-=bill;log(`An unexpected repair or bill cost ${money(bill)}.`,"bad");}
+ else if(roll<.032){s.health=clamp(s.health-rand(4,12));s.condition=s.condition||"Seasonal illness";s.conditionSeverity=Math.max(1,s.conditionSeverity||0);s.medicalBills+=rand(200,900);log("You became ill. Your health dropped and medical bills are accumulating.","bad");}
+ else if(roll<.043&&s.job>0){s.stress=clamp(s.stress+10);s.happy=clamp(s.happy-6);log("Work became unusually demanding this month.","bad");}
+ else if(roll<.052&&s.age>=18){s.money+=rand(100,500);log("You found a small side gig and earned some extra money.","good");}
+}
 function getAgeLabel(){return s.age<2?"Baby":s.age<5?"Toddler":s.age<13?"Child":s.age<18?"Teenager":s.age<30?"Young adult":s.age<60?"Adult":s.age<80?"Senior":"Elder";}
 function render(){
  if(!s)return;$("start").classList.add("hidden");$("game").classList.remove("hidden");
  $("avatar").textContent=s.age<2?"👶":s.age<5?"🧒":s.age<13?"🧒":s.age<20?"🧑":s.age<60?"🧑‍💼":"👴";
  $("pname").textContent=s.name;$("identity").textContent=`Age ${s.age} · ${s.country} · ${getAgeLabel()}`;
- $("statusPills").innerHTML=(s.prison>0?'<span class="pill" style="color:var(--red)">In prison</span>':"")+(s.married?'<span class="pill">Married</span>':s.partner?'<span class="pill">Dating</span>':"")+(s.job?'<span class="pill">'+jobs[s.job].name+'</span>':"");
- ["health","happy","smart","looks","discipline"].forEach(k=>{$(k+"N").textContent=stat(k);$(k+"B").style.width=stat(k)+"%";});
- $("cash").textContent=money(s.money);$("networth").textContent=money(netWorth());$("income").textContent=money(jobs[s.job].salary+(s.business?s.businessProfit:0));
+ $("statusPills").innerHTML=`<span class="pill">${(s.difficulty||"hard").toUpperCase()} MODE</span>`+(s.prison>0?'<span class="pill" style="color:var(--red)">In prison</span>':"")+(s.married?'<span class="pill">Married</span>':s.partner?'<span class="pill">Dating</span>':"")+(s.job?'<span class="pill">'+jobs[s.job].name+'</span>':"");
+ ["health","happy","smart","looks","discipline","stress","hunger","energy","hygiene"].forEach(k=>{$(k+"N").textContent=stat(k);$(k+"B").style.width=stat(k)+"%";});
+ $("cash").textContent=money(s.money);$("debt").textContent=money(s.debt||0);$("networth").textContent=money(netWorth()-(s.debt||0));$("income").textContent=money(jobs[s.job].salary+(s.business?s.businessProfit:0));
  $("headline").textContent=s.alive?`${s.name}, age ${s.age}`:`${s.name}'s story has ended`;
- $("subhead").textContent=s.alive?`${getAgeLabel()} · ${s.job?jobs[s.job].name:"No career yet"} · ${s.year}`:`Lived ${s.age} years · ${s.cause||"Life completed"}`;
+ $("subhead").textContent=s.alive?`${getAgeLabel()} · Generation ${s.generation||1} · ${s.job?jobs[s.job].name:"No career yet"} · ${s.year}`:`Lived ${s.age} years · ${s.cause||"Life completed"} · Continue the family legacy below if you have a living child.`;
  $("ageBtn").disabled=!s.alive;$("ageBtn").textContent=s.alive?(s.prison>0?"Serve next year →":"Age up →"):"Life ended";
- $("quickStats").innerHTML=[["Friends",s.friends],["Children",s.children],["Criminal record",s.criminalRecord],["Years in prison",s.yearsServed],["Education",s.education],["Trips",s.trips]].map(([a,b])=>`<div class="mini"><span class="muted tiny">${a}</span><strong>${b}</strong></div>`).join("");
+ $("quickStats").innerHTML=[["Friends",s.friends],["Children",s.children],["School grade",s.grades+"%"],["Attendance",s.attendance+"%"],["Condition",s.condition||"Healthy"],["Monthly expenses",money(monthlyLivingCost())]].map(([a,b])=>`<div class="mini"><span class="muted tiny">${a}</span><strong>${b}</strong></div>`).join("");
  ["overviewActions","activityActions","careerActions","relationshipActions","crimeActions","wealthActions"].forEach(id=>$(id).innerHTML="");
  buildOverview();buildActivities();buildCareer();buildRelationships();buildCrime();buildWealth();buildLegacy();
  $("feed").innerHTML=s.events.map(e=>`<div class="event ${e.type}"><strong>Age ${e.age} · ${e.year}</strong> — ${e.msg}</div>`).join("")||'<div class="empty">Your story is waiting to happen.</div>';
@@ -114,83 +158,186 @@ function buildActivities(){
  action("activityActions","Go out with friends","Happiness +9 · Costs $150",()=>{s.money-=150;s.happy=clamp(s.happy+9);s.friends++;log("You had a memorable night with friends.","good")});
  action("activityActions","Travel abroad","Costs $2,000 · Happiness +12",()=>{if(s.age<16){log("You are too young to travel alone.","bad");return}if(s.money<2000){log("You need $2,000 for this trip.","bad");return}s.money-=2000;s.happy=clamp(s.happy+12);s.trips++;log(`You travelled abroad to ${pick(["Italy","Spain","Greece","France","Poland","Turkey","Japan"])}.`,"good")});
  action("activityActions","Work on discipline","Discipline +8",()=>{s.discipline=clamp(s.discipline+8);log("You built better habits and self-control.","good")});
+ action("activityActions","Buy groceries","Costs $120 · Reduce hunger",()=>{if(s.money<120){log("You cannot afford groceries. Hunger is becoming a serious problem.","bad");return}s.money-=120;s.hunger=clamp(s.hunger-55);s.happy=clamp(s.happy+2);log("You bought groceries and prepared meals.","good")});
+ action("activityActions","Sleep properly","Restore energy · Reduce stress",()=>{s.energy=clamp(s.energy+55);s.stress=clamp(s.stress-8);log("You got a full night's rest.","good")});
+ action("activityActions","Shower and clean up","Restore hygiene",()=>{s.hygiene=clamp(s.hygiene+65);log("You took care of your personal hygiene.","good")});
+ action("activityActions","See a doctor","Costs $500 · Treat condition",()=>{if(!s.condition){log("You have no diagnosed condition to treat.","info");return}if(s.money<500){log("You cannot afford treatment. The condition remains untreated.","bad");return}s.money-=500;s.condition=null;s.conditionSeverity=0;s.health=clamp(s.health+15);log("Treatment worked. Your condition has cleared.","good")});
+ action("activityActions","Mental health support","Costs $250 · Improve mental health",()=>{if(s.money<250){log("You cannot afford a counselling session.","bad");return}s.money-=250;s.mental=clamp(s.mental+12);s.stress=clamp(s.stress-15);s.happy=clamp(s.happy+5);log("You attended a counselling session.","good")});
+ action("activityActions","Manage stress","Stress -12 · Happiness +3",()=>{s.stress=clamp(s.stress-12);s.happy=clamp(s.happy+3);log("You made time to manage stress.","good")});
+ action("activityActions","Repay $2,000 debt","Reduce outstanding debt",()=>{let p=Math.min(2000,s.debt||0,s.money);if(p<=0){log("You have no available cash to repay debt.","bad");return}s.money-=p;s.debt-=p;log(`You repaid ${money(p)} of your debt.`,"good")});
  action("activityActions","Get a health check","Costs $300 · Health +10",()=>{if(s.money<300){log("You cannot afford a check-up.","bad");return}s.money-=300;s.health=clamp(s.health+10);log("A check-up helped you stay on top of your health.","good")});
 }
 function buildCareer(){
- $("careerSummary").innerHTML=`<b>${jobs[s.job].name}</b><p class="muted tiny">${jobs[s.job].desc}<br>Education: ${s.education} · Annual salary: ${money(jobs[s.job].salary)}<br>Work experience: ${s.workYears||0} years</p>`;
+ $("careerSummary").innerHTML=`<b>${jobs[s.job].name}</b><p class="muted tiny">${jobs[s.job].desc}<br>Education: ${s.education} · Grades: ${s.grades||65}% · Attendance: ${s.attendance||90}% · Annual salary: ${money(jobs[s.job].salary)}<br>Work experience: ${s.workYears||0} years</p>`;
  if(s.age<6){$("careerSummary").innerHTML+="You are enjoying your early childhood.";action("careerActions","Play and explore","Happiness +5",()=>{s.happy=clamp(s.happy+5);log("You spent the day playing.","good")});return;}
  action("careerActions","Study hard","Smarts +7 · Discipline +3",()=>{s.smart=clamp(s.smart+7);s.discipline=clamp(s.discipline+3);log("You put extra effort into your studies.","good")});
- if(s.age>=16&&s.education==="None")action("careerActions","Finish high school","Smarts +5",()=>{s.education="High school";s.smart=clamp(s.smart+5);log("You completed high school.","good")});
- if(s.age>=18&&s.education!=="University")action("careerActions","Attend university","Tuition $12,000 · Smarts +12",()=>{if(s.money<12000){log("You need $12,000 for tuition.","bad");return}s.money-=12000;s.education="University";s.smart=clamp(s.smart+12);log("You graduated from university.","good")});
- if(s.age>=16&&s.job===0)action("careerActions","Apply for a job","Get an entry-level role",()=>{let eligible=jobs.map((j,i)=>({...j,id:i})).filter(j=>j.id>0&&j.req<=s.smart&&(j.edu==="None"||j.edu===s.education));let j=pick(eligible);s.job=j.id;s.workYears=0;log(`You were hired as a ${j.name}.`,"good")});
+ if(s.age>=16&&s.education==="None")action("careerActions","Sit final school exams","Pass mark: 55% grades and 60% attendance",()=>{let score=(s.grades||65)+(s.smart-50)*.25+(s.attendance-70)*.2+rand(-15,15);if(score>=55&&(s.attendance||90)>=60){s.education="High school";s.smart=clamp(s.smart+5);log("You passed your final school exams and graduated from high school.","good")}else{s.grades=clamp(s.grades-5);s.stress=clamp(s.stress+12);log("You failed your final exams. You will need to improve your grades and try again next year.","bad")}});
+ if(s.age>=18&&s.education!=="University")action("careerActions","Attend university","Tuition $12,000 · Smarts +12",()=>{if(s.money<Math.round(12000*diff())){log(`You need ${money(12000*diff())} for tuition at this difficulty.`,"bad");return}s.money-=Math.round(12000*diff());s.education="University";s.smart=clamp(s.smart+12);log("You graduated from university.","good")});
+ if(s.age>=16&&s.job===0)action("careerActions","Apply and interview","Qualifications, grades and discipline affect your odds",()=>{let eligible=jobs.map((j,i)=>({...j,id:i})).filter(j=>j.id>0&&j.req<=s.smart&&(j.edu==="None"||j.edu===s.education));let j=pick(eligible);let chance=.28+s.discipline/250+s.smart/400+(s.education==="University"?.12:0)+(s.recession>0?-.15:0);if(!j){log("You do not meet the minimum qualifications for available vacancies.","bad");return}if(Math.random()<chance){s.job=j.id;s.workYears=0;log(`You passed the interview and were hired as a ${j.name}.`,"good")}else{s.stress=clamp(s.stress+8);s.happy=clamp(s.happy-4);log(`The interview for ${j.name} did not go well. You were not selected.`,"bad")}});
  if(s.age>=18&&s.job>0)action("careerActions","Ask for a promotion","Smarts and discipline improve odds",()=>{if(Math.random()<(s.smart+s.discipline+s.promoChance)/300){let raise=Math.round(jobs[s.job].salary*.15);jobs[s.job].salary+=raise;s.happy=clamp(s.happy+7);log(`You earned a promotion and a ${money(raise)} annual raise!`,"good")}else{log("Your manager said you need more experience before a promotion.","bad")}});
  if(s.age>=18)action("careerActions","Change career","Resign and apply elsewhere",()=>{let eligible=jobs.map((j,i)=>({...j,id:i})).filter(j=>j.id>0&&j.id!==s.job&&j.req<=s.smart&&(j.edu==="None"||j.edu===s.education));let j=pick(eligible);if(!j){log("You need more qualifications for another role.","bad");return}s.job=j.id;s.workYears=0;log(`You changed careers and became a ${j.name}.`,"good")});
  if(s.age>=18&&s.job===0)action("careerActions","Look for temporary work","Earn a small amount",()=>{let earned=rand(400,1100);s.money+=earned;log(`You completed temporary work and earned ${money(earned)}.`,"good")});
  if(s.age>=18&&s.job>0)action("careerActions","Take a professional course","Costs $1,500 · Smarts +5",()=>{if(s.money<1500){log("You need $1,500 for the course.","bad");return}s.money-=1500;s.smart=clamp(s.smart+5);s.promoChance+=10;log("You completed a professional development course.","good")});
 }
 function buildRelationships(){
- $("relationshipSummary").innerHTML=`<div class="mini"><span class="muted tiny">Romantic status</span><strong>${s.married?"Married":s.partner?"Dating":"Single"}</strong><span class="tiny muted">${s.partner||"No partner"}</span></div><div class="mini"><span class="muted tiny">Family</span><strong>${s.children} children</strong><span class="tiny muted">${s.siblings} siblings · ${s.friends} friends</span></div>`;
+ $("relationshipSummary").innerHTML=`<div class="mini"><span class="muted tiny">Romantic status</span><strong>${s.married?"Married":s.partner?"Dating":"Single"}</strong><span class="tiny muted">${s.partner||"No partner"}</span></div><div class="mini"><span class="muted tiny">Family</span><strong>${s.children} children</strong><span class="tiny muted">${(s.childrenData||[]).filter(c=>c.alive).length} living · ${s.siblings} siblings · ${s.friends} friends</span></div><div class="mini" style="grid-column:1/-1"><span class="muted tiny">Children growing up</span>${(s.childrenData||[]).length? s.childrenData.map(c=>`<div class="listitem"><div><b>${c.name}${c.alive?"":" †"}</b><div class="desc">Age ${c.age} · ${c.personality} · ${c.education} · Grades ${c.grades}%</div></div><span class="tag">${c.alive?"Living":"Deceased"}</span></div>`).join(""):"<div class='desc'>No children yet.</div>"}</div>`;
  if(s.age>=16&&!s.partner)action("relationshipActions","Go on a date","Meet someone new",()=>{s.partner=pick(["Jordan","Taylor","Morgan","Sam","Jamie","Riley","Casey","Avery"]);s.partnerAge=s.age;s.happy=clamp(s.happy+8);log(`You started dating ${s.partner}.`,"good")});
  if(s.partner){action("relationshipActions","Spend time together","Strengthen your relationship",()=>{s.happy=clamp(s.happy+7);log(`You enjoyed a date with ${s.partner}.`,"good")});
  action("relationshipActions",s.married?"Renew your vows":"Get married",s.married?"Celebrate your marriage":"Take the next step",()=>{if(!s.married){s.married=true;log(`You and ${s.partner} got married!`,"good");s.happy=clamp(s.happy+12)}else{log(`You and ${s.partner} celebrated your commitment.`,"good");s.happy=clamp(s.happy+5)}});
  action("relationshipActions","Break up","End this relationship",()=>{log(`You and ${s.partner} decided to separate.`,"bad");s.partner=null;s.married=false;s.happy=clamp(s.happy-12)});
- if(s.age>=21)action("relationshipActions","Have a child","Costs $4,000 · Requires a partner",()=>{if(s.money<4000){log("You need $4,000 to prepare for a child.","bad");return}s.money-=4000;s.children++;s.happy=clamp(s.happy+8);log("Your family welcomed a new child.","good")});}
+ if(s.age>=21)action("relationshipActions","Have a child","Costs $4,000 · Requires a partner",()=>{if(s.money<4000){log("You need $4,000 to prepare for a child.","bad");return}s.money-=4000;s.children++;let child={id:Date.now()+Math.random(),name:pick(["Noah","Mia","Leo","Sofia","Oliver","Amelia","Luca","Eva","Ethan","Isla"]),age:0,health:100,happiness:80,smarts:rand(35,75),grades:rand(50,85),education:"None",personality:pick(["Curious","Ambitious","Creative","Sensitive","Bold","Thoughtful"]),job:0,savings:0,partner:null,married:false,childrenData:[],alive:true};s.childrenData=s.childrenData||[];s.childrenData.push(child);s.happy=clamp(s.happy+8);log(`${child.name} was born. You are now responsible for a new life.`,"good")});
+ if((s.childrenData||[]).some(c=>c.alive)) {
+  action("relationshipActions","Spend time with your children","Improve their happiness and your bond",()=>{let ch=pick(s.childrenData.filter(c=>c.alive));ch.happiness=clamp(ch.happiness+12);s.happy=clamp(s.happy+4);log(`You spent meaningful time with ${ch.name}. Their happiness improved.`,"good")});
+  action("relationshipActions","Support a child's education","Costs $1,000 · Improve grades and smarts",()=>{let ch=pick(s.childrenData.filter(c=>c.alive));if(s.money<1000){log("You cannot afford the education support right now.","bad");return}s.money-=1000;ch.grades=clamp(ch.grades+10);ch.smarts=clamp(ch.smarts+4);log(`You invested in ${ch.name}'s education.`,"good")});
+ }}
  action("relationshipActions","Make a friend","Friends +1 · Happiness +2",()=>{s.friends++;s.happy=clamp(s.happy+2);log("You made a new friend.","good")});
  if(s.age>=18)action("relationshipActions","Reconnect with family","Happiness +5",()=>{s.happy=clamp(s.happy+5);log("You reconnected with your family.","good")});
 }
 function buildCrime(){
  $("legalSummary").innerHTML=`<b>${s.prison>0?"Currently incarcerated":s.criminalRecord?"Criminal record on file":"No criminal record"}</b><p class="muted tiny">Convictions: ${s.criminalRecord} · Years served: ${s.yearsServed} · ${s.prison>0?`Sentence remaining: ${s.prison} years`:"You are not in prison."}</p>`;
- action("crimeActions","Pickpocket","Low reward · Moderate risk",()=>crimeAttempt("pickpocket",rand(100,600),.27,1));
- action("crimeActions","Shoplift","Small reward · Moderate risk",()=>crimeAttempt("shoplift",rand(200,900),.32,1));
- action("crimeActions","Commit fraud","Higher reward · High risk",()=>crimeAttempt("fraud",rand(2000,12000),.48,2));
- action("crimeActions","Rob a bank","Large reward · Very high risk",()=>crimeAttempt("bank robbery",rand(12000,50000),.67,5));
+ action("crimeActions","Pickpocket","Low reward · Moderate risk",()=>crimeAttempt("pickpocket",rand(100,600),s.difficulty==="brutal"?.42:s.difficulty==="hard"?.34:.24,1));
+ action("crimeActions","Shoplift","Small reward · Moderate risk",()=>crimeAttempt("shoplift",rand(200,900),s.difficulty==="brutal"?.48:s.difficulty==="hard"?.39:.28,1));
+ action("crimeActions","Commit fraud","Higher reward · High risk",()=>crimeAttempt("fraud",rand(2000,12000),s.difficulty==="brutal"?.65:s.difficulty==="hard"?.55:.42,2));
+ action("crimeActions","Rob a bank","Large reward · Very high risk",()=>crimeAttempt("bank robbery",rand(12000,50000),s.difficulty==="brutal"?.82:s.difficulty==="hard"?.74:.62,5));
  action("crimeActions","Turn your life around","Improve discipline and seek a clean future",()=>{s.discipline=clamp(s.discipline+8);s.happy=clamp(s.happy+4);log("You decided to leave risky choices behind and focus on rebuilding.","good")});
- if(s.prison>0)action("crimeActions","Attempt an escape","Very high risk",()=>{if(Math.random()<.18){s.prison=0;log("You escaped custody. You are now wanted by the authorities.","bad");s.wanted=true}else{s.prison+=2;s.yearsServed++;log("Your escape attempt failed and your sentence was extended.","bad")}}, "danger");
+ if(s.prison>0){
+ action("crimeActions","Work in prison","Earn a small amount and reduce stress",()=>{let earned=rand(40,160);s.money+=earned;s.stress=clamp(s.stress-3);s.discipline=clamp(s.discipline+2);log(`You worked a prison assignment and earned ${money(earned)}.`,"good")});
+ action("crimeActions","Study in prison","Improve smarts and rehabilitation prospects",()=>{s.smart=clamp(s.smart+3);s.discipline=clamp(s.discipline+3);log("You completed a prison education course.","good")});
+ action("crimeActions","Keep your head down","Lower conflict risk",()=>{s.health=clamp(s.health+2);s.stress=clamp(s.stress-5);log("You avoided trouble and focused on getting through your sentence.","good")});
+ action("crimeActions","Attempt an escape","Very high risk",()=>{if(Math.random()<.12){s.prison=0;log("You escaped custody. You are now wanted by the authorities.","bad");s.wanted=true}else{s.prison+=2;s.yearsServed++;s.health=clamp(s.health-8);log("Your escape attempt failed and your sentence was extended.","bad")}}, "danger");
+ }
 }
 function crimeAttempt(kind,reward,risk,sentence){if(s.age<16){log("You are too young to attempt this. Choose a safer path.","bad");return;}if(s.prison>0){log("You cannot commit crimes while incarcerated.","bad");return;}if(s.money<0)s.money=0;if(Math.random()<risk){s.criminalRecord++;s.prison+=sentence;s.happy=clamp(s.happy-14);s.money-=Math.min(s.money,rand(300,2000));log(`You were caught attempting ${kind}. You received a ${sentence}-year sentence.`,"bad")}else{s.money+=reward;s.happy=clamp(s.happy+3);log(`You got away with ${kind} and gained ${money(reward)}. The risk remains.`,"special");if(Math.random()<.22)s.wanted=true;}}
 function buildWealth(){
  $("wealthSummary").innerHTML=`<div class="mini"><span class="muted tiny">Property</span><strong>${s.house?"Homeowner":"No home"}</strong><span class="tiny muted">${s.house?money(s.houseValue):"—"}</span></div><div class="mini"><span class="muted tiny">Vehicle</span><strong>${s.car?"Car owner":"No car"}</strong><span class="tiny muted">${s.car?money(s.carValue):"—"}</span></div><div class="mini"><span class="muted tiny">Investments</span><strong>${money(s.investments)}</strong></div><div class="mini"><span class="muted tiny">Business</span><strong>${s.business?"Level "+s.business:"None"}</strong><span class="tiny muted">${s.business?money(s.businessProfit)+"/yr":"—"}</span></div>`;
- action("wealthActions",s.house?"Sell your home":"Buy a home",s.house?`Sell for ${money(Math.round(s.houseValue*.9))}`:"Costs $90,000",()=>{if(s.house){let v=Math.round(s.houseValue*.9);s.money+=v;s.house=false;s.houseValue=0;log(`You sold your home for ${money(v)}.`,"good")}else if(s.money>=90000){s.money-=90000;s.house=true;s.houseValue=90000;log("You bought your first home.","good")}else log("You need $90,000 to buy a home.","bad")});
- action("wealthActions",s.car?"Sell your car":"Buy a car",s.car?`Sell for ${money(Math.round(s.carValue*.65))}`:"Costs $15,000",()=>{if(s.car){let v=Math.round(s.carValue*.65);s.money+=v;s.car=false;s.carValue=0;log(`You sold your car for ${money(v)}.`,"good")}else if(s.money>=15000){s.money-=15000;s.car=true;s.carValue=15000;log("You bought a car.","good")}else log("You need $15,000 to buy a car.","bad")});
+ action("wealthActions",s.house?"Sell your home":"Buy a home",s.house?`Sell for ${money(Math.round(s.houseValue*.9))}`:"Costs $90,000",()=>{if(s.house){let v=Math.round(s.houseValue*.9);s.money+=v;s.house=false;s.houseValue=0;log(`You sold your home for ${money(v)}.`,"good")}else if(s.money>=Math.round(90000*diff())){let price=Math.round(90000*diff());s.money-=price;s.house=true;s.houseValue=price;log("You bought your first home.","good")}else log("You need $90,000 to buy a home.","bad")});
+ action("wealthActions",s.car?"Sell your car":"Buy a car",s.car?`Sell for ${money(Math.round(s.carValue*.65))}`:"Costs $15,000",()=>{if(s.car){let v=Math.round(s.carValue*.65);s.money+=v;s.car=false;s.carValue=0;log(`You sold your car for ${money(v)}.`,"good")}else if(s.money>=Math.round(15000*diff())){let price=Math.round(15000*diff());s.money-=price;s.car=true;s.carValue=price;log("You bought a car.","good")}else log("You need $15,000 to buy a car.","bad")});
  action("wealthActions","Invest $5,000","Market can rise or fall",()=>{if(s.money<5000){log("You need $5,000 to invest.","bad");return}s.money-=5000;s.investmentBasis+=5000;s.investments+=5000;log("You invested $5,000 in a diversified market fund.","good")});
  action("wealthActions","Sell investments","Convert portfolio to cash",()=>{if(!s.investments){log("You have no investments to sell.","bad");return}s.money+=s.investments;s.investments=0;s.investmentBasis=0;log("You sold your investment portfolio.","good")});
- if(s.age>=18&&!s.business)action("wealthActions","Start a small business","Costs $10,000 · Earn annual profit",()=>{if(s.money<10000){log("You need $10,000 in startup capital.","bad");return}s.money-=10000;s.business=1;s.businessProfit=rand(1500,5000);log(`You launched a small business. Expected annual profit: ${money(s.businessProfit)}.`,"good")});
+ if(s.age>=18&&!s.business)action("wealthActions","Start a small business","Costs $10,000 · Earn annual profit",()=>{if(s.money<Math.round(10000*diff())){log(`You need ${money(10000*diff())} in startup capital.`,"bad");return}s.money-=Math.round(10000*diff());s.business=1;s.businessProfit=rand(1500,5000);log(`You launched a small business. Expected annual profit: ${money(s.businessProfit)}.`,"good")});
  if(s.business)action("wealthActions","Expand your business","Costs $8,000 · Increase profit",()=>{if(s.money<8000){log("You need $8,000 to expand.","bad");return}s.money-=8000;s.business++;s.businessProfit=Math.round(s.businessProfit*1.35);log(`Your business expanded to level ${s.business}. Annual profit is now ${money(s.businessProfit)}.`,"good")});
 }
+function continueAsHeir(childId){
+ const child=(s.childrenData||[]).find(c=>String(c.id)===String(childId)&&c.alive);
+ if(!child)return;
+ const old=s,estate=Math.max(0,netWorth()),heirs=(old.childrenData||[]).filter(c=>c.alive);
+ const beneficiary=old.will||"children";
+ let share=beneficiary==="children"?Math.floor(estate/Math.max(1,heirs.length)):beneficiary==="partner"?0:beneficiary==="charity"?0:Math.floor(estate/Math.max(1,old.siblings+1));
+ const parentRecord={name:old.name,age:old.age,health:0,alive:false,wealth:0};
+ const otherParent={name:old.partner||"Other parent",age:Math.max(18,old.age),health:0,alive:false,wealth:0};
+ const lineage=(old.lineage||[]).concat([{name:old.name,age:old.age,generation:old.generation||1,cause:old.cause}]);
+ const next=fresh(child.name,old.country);
+ next.age=child.age;next.year=old.year;next.generation=(old.generation||1)+1;next.lineage=lineage;next.inheritedFrom=old.name;
+ next.difficulty=old.difficulty;next.health=child.health;next.happy=child.happiness;next.smart=child.smarts;next.grades=child.grades;next.education=child.education;
+ next.money=share+(child.savings||0);next.inheritance=share;next.parents=[parentRecord,otherParent];next.siblings=Math.max(0,heirs.length-1);
+ next.childrenData=child.childrenData||[];next.children=next.childrenData.length;next.friends=1;next.job=child.job||0;next.partner=child.partner||null;next.married=!!child.married;next.hunger=20;next.energy=80;next.hygiene=85;next.mental=child.happiness;
+ next.house=false;next.car=false;next.job=0;next.partner=null;next.married=false;
+ // A will may designate a non-child beneficiary, reducing what descendants receive.
+ if(beneficiary==="charity")log("The will donated the estate to charity; no inheritance passed to descendants.","info");
+ if(beneficiary==="partner"&&old.partner)log(`The estate passed to ${old.partner} under the will.`,"info");
+ next.events=(old.events||[]).slice(0,20);
+ s=next;
+ log(`${s.name} is now the playable character. Generation ${s.generation} begins with an inheritance of ${money(share)}.`,"special");
+ log(`You are continuing the family legacy of ${old.name}. Your choices will shape the next generation.`,"good");
+ activeTab="overview";render();notify("Next generation started.");
+}
 function buildLegacy(){
- $("legacySummary").innerHTML=[["Age reached",s.age],["Lifetime earned",money(s.lifeIncome)],["Estimated net worth",money(netWorth())],["Life choices",s.lifeActions],["Trips taken",s.trips],["Achievements",s.achievements.length+"/"+achievements.length]].map(([a,b])=>`<div class="mini"><span class="muted tiny">${a}</span><strong>${b}</strong></div>`).join("");
+ $("legacySummary").innerHTML=[["Generation",s.generation||1],["Age reached",s.age],["Lifetime earned",money(s.lifeIncome)],["Estimated net worth",money(netWorth())],["Life choices",s.lifeActions],["Trips taken",s.trips],["Achievements",s.achievements.length+"/"+achievements.length],["Family generations",1+(s.lineage||[]).length]].map(([a,b])=>`<div class="mini"><span class="muted tiny">${a}</span><strong>${b}</strong></div>`).join("");
  $("achievementList").innerHTML=achievements.map(([id,label,fn])=>`<div class="listitem"><div><b>${s.achievements.includes(id)?"🏆":"🔒"} ${label}</b><div class="desc">${s.achievements.includes(id)?"Unlocked":"Not yet unlocked"}</div></div><span class="tag">${s.achievements.includes(id)?"Earned":"Locked"}</span></div>`).join("");
- $("familyTree").innerHTML=`<div style="text-align:center"><b>${s.parents.join(" & ")}</b><div class="muted tiny">Parents</div><div style="font-size:20px;margin:5px">│</div><b>${s.name}</b> <span class="tag">You · ${s.age}</span><div class="muted tiny">${s.siblings} siblings · ${s.children} children</div><div style="font-size:20px;margin:5px">│</div><b>${s.partner||"No partner recorded"}</b><div class="muted tiny">${s.married?"Spouse":s.partner?"Partner":"—"}</div></div>`;
+ $("familyTree").innerHTML=`<div style="text-align:center"><span class="tag">Generation ${s.generation||1}</span><div><b>${(s.parents||[]).map(p=>p.name+(p.alive?"":" †")).join(" & ")}</b></div><div class="muted tiny">Parents · ${(s.parents||[]).filter(p=>p.alive).length} living</div><div style="font-size:20px;margin:5px">│</div><b>${s.name}</b> <span class="tag">You · ${s.age}</span><div class="muted tiny">${s.siblings} siblings · ${s.children} children</div><div style="font-size:20px;margin:5px">│</div><b>${s.partner||"No partner recorded"}</b><div class="muted tiny">${s.married?"Spouse":s.partner?"Partner":"—"}</div><div class="line"></div><b>Next generation</b>${(s.childrenData||[]).map(c=>`<div class="listitem"><div><b>${c.name}${c.alive?"":" †"}</b><div class="desc">Age ${c.age} · ${c.personality} · ${c.education} · ${c.job?jobs[c.job].name:"No job"} · Savings ${money(c.savings||0)}</div>${(c.childrenData||[]).map(gc=>`<div class="desc" style="padding-left:12px">↳ ${gc.name} · Grandchild, age ${gc.age}</div>`).join("")}</div><span class="tag">${c.alive?"Eligible heir":"Deceased"}</span></div>`).join("")||"<div class='desc'>No descendants recorded.</div>"}</div>`;
+ $("legacySummary").innerHTML+=`<div class="mini"><span class="muted tiny">Inheritance received</span><strong>${money(s.inheritance||0)}</strong></div><div class="mini"><span class="muted tiny">Will</span><strong>${s.will?"Created":"Not created"}</strong></div>`;
+ if(!s.alive){
+  const heirs=(s.childrenData||[]).filter(c=>c.alive);
+  const continueBox=document.createElement("div");continueBox.className="mini";continueBox.style.gridColumn="1/-1";
+  continueBox.innerHTML=heirs.length?`<b>Your family story can continue</b><p class="muted tiny">Choose a living child to take over the family legacy. They inherit a share of the estate and begin their own playable life.</p><div id="heirButtons" class="actions"></div>`:`<b>End of the family line</b><p class="muted tiny">There are no living children to continue this save. Start a new life to begin another story.</p>`;
+  $("legacySummary").appendChild(continueBox);
+  if(heirs.length){const target=continueBox.querySelector("#heirButtons");heirs.forEach(ch=>{const b=document.createElement("button");b.className="action";b.innerHTML=`<b>${ch.name}</b><small>Age ${ch.age} · ${ch.personality} · ${ch.education}</small>`;b.onclick=()=>continueAsHeir(ch.id);target.appendChild(b);});}
+ }
+
+ action("achievementList","Create or update your will","Choose who inherits your estate",()=>{openModal(`<h3>Last will and testament</h3><p class="muted tiny">Choose who should inherit your remaining estate.</p><select id="willChoice"><option value="children">Children</option><option value="partner">Partner / spouse</option><option value="charity">Charity</option><option value="siblings">Siblings</option></select><div class="modal-actions"><button onclick="closeModal()">Cancel</button><button class="primary" id="willSave">Save will</button></div>`);$("willSave").onclick=()=>{s.will=$("willChoice").value;log(`You updated your will. Beneficiary: ${s.will}.`,"good");closeModal();render();};});
+ action("achievementList","Family gathering","Costs $400 · Improve family bonds",()=>{if(s.money<400){log("You cannot afford a family gathering.","bad");return}s.money-=400;s.happy=clamp(s.happy+7);s.stress=clamp(s.stress-4);log("You brought the family together for a gathering.","good")});
+
 }
 function showTab(tab){activeTab=tab;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["overview","activities","career","relationships","crime","wealth","legacy"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==tab));}
 function ageUp(){
- if(!s||!s.alive)return;s.age++;s.year++;
- if(s.prison>0){s.prison--;s.yearsServed++;s.money-=Math.min(Math.max(0,s.money),500);if(s.prison===0){log("You completed your prison sentence and were released.","good");s.wanted=false}else log(`You served another year in prison. ${s.prison} years remain.`,"bad");}
- else{
-  const salary=jobs[s.job].salary;if(salary){s.money+=salary;s.lifeIncome+=salary;s.workYears=(s.workYears||0)+1;}
-  if(s.business){let profit=s.businessProfit;s.money+=profit;s.lifeIncome+=profit;}
-  if(s.investments){let change=Math.round(s.investments*(Math.random()*.24-.07));s.investments=Math.max(0,s.investments+change);if(change>0)log(`Your investments grew by ${money(change)}.`,"good");else if(change<0)log(`Your investments fell by ${money(-change)}.`,"bad");}
-  if(s.house)s.houseValue=Math.round(s.houseValue*(1+rand(-2,7)/100));
-  if(s.car)s.carValue=Math.max(1000,Math.round(s.carValue*.88));
-  if(s.age>=18&&s.job>0&&Math.random()<.08){let bonus=Math.round(salary*.1);s.money+=bonus;log(`You received a performance bonus of ${money(bonus)}.`,"good");}
-  if(s.age>=16&&Math.random()<.035){s.money-=rand(200,900);log("You had an unexpected expense.","bad");}
+ if(!s||!s.alive)return;
+ // One turn represents twelve months. Every month has its own costs, needs and events.
+ for(let month=1;month<=12;month++){
+  if(s.prison>0){
+   s.prison=Math.max(0,s.prison-1/12);s.yearsServed+=1/12;
+   s.hunger=clamp(s.hunger+7);s.energy=clamp(s.energy-7);s.hygiene=clamp(s.hygiene-6);
+   if(s.prison===0){log("Your sentence is complete. You have been released.","good");s.wanted=false;}
+  }else{
+   const monthlySalary=jobs[s.job].salary/12;
+   if(monthlySalary>0){let tax=monthlySalary*(s.country==="Romania"?.12:.22)*diff();let takeHome=Math.round(monthlySalary-tax);s.money+=takeHome;s.lifeIncome+=takeHome;}
+   if(s.business){let profit=s.businessProfit/12,upkeep=profit*.25*diff();s.money+=Math.round(Math.max(0,profit-upkeep));s.lifeIncome+=Math.round(Math.max(0,profit-upkeep));}
+   let cost=monthlyLivingCost();
+   s.money-=cost;s.lifeExpenses=(s.lifeExpenses||0)+cost;
+   if(s.money<0){let shortfall=Math.abs(s.money);s.debt=(s.debt||0)+shortfall;s.money=0;log(`You could not cover ${money(cost)} in monthly expenses. The shortfall became debt.`,"bad");}
+   if(s.debt>0){let interest=Math.ceil(s.debt*((s.difficulty==="brutal"?.18:s.difficulty==="hard"?.12:.07)/12));s.debt+=interest;}
+   if(s.job>0&&s.age>=18&&Math.random()<(s.difficulty==="brutal"?.012:s.difficulty==="hard"?.007:.003)){log("Your employer made budget cuts. You lost your job.","bad");s.job=0;s.happy=clamp(s.happy-10);s.stress=clamp(s.stress+15);}
+   // Survival needs decay each month; neglect creates real penalties.
+   s.hunger=clamp(s.hunger+rand(3,6));s.energy=clamp(s.energy-rand(2,4));s.hygiene=clamp(s.hygiene-rand(2,4));
+   if(s.hunger>75){s.health=clamp(s.health-3);s.energy=clamp(s.energy-3);}
+   if(s.energy<20){s.health=clamp(s.health-2);s.stress=clamp(s.stress+3);}
+   if(s.hygiene<20){s.health=clamp(s.health-2);if(Math.random()<.15)addCondition("Infection",1);}
+   if(s.stress>70){s.health=clamp(s.health-2);s.happy=clamp(s.happy-2);s.mental=clamp(s.mental-2);}
+   if(s.age>=6&&s.age<18){s.attendance=clamp(s.attendance+(s.health>35?rand(-1,1):-4));s.grades=clamp(s.grades+(s.smart-50)/35+(s.attendance>70?1:-2)+rand(-2,2));}
+   if(s.condition){s.conditionSeverity=Math.max(1,s.conditionSeverity||1);s.health=clamp(s.health-rand(0,2)*s.conditionSeverity);}
+   monthlyEvent();
+  }
  }
- s.health=clamp(s.health+rand(-3,4)-(s.age>65?rand(1,5):0));s.happy=clamp(s.happy+rand(-4,4));s.smart=clamp(s.smart+(s.age<25?rand(0,2):rand(-1,1)));s.looks=clamp(s.looks+(s.age>38?-rand(0,2):0));s.discipline=clamp(s.discipline+rand(-1,2));
- if(s.age===5)log("You started primary school. The world feels enormous.","info");
- if(s.age===13)log("Your teenage years begin. Friendships and identity start to take shape.","info");
- if(s.age===16)log("You can now apply for part-time work and explore new independence.","info");
- if(s.age===18)log("You became an adult. Education, careers and relationships are now open to you.","good");
- if(s.age===30)log("A new decade begins. What do you want your life to stand for?","info");
- if(s.age>=65&&Math.random()<.12){s.health=clamp(s.health-12);log("Age is catching up with you. Take care of your health.","bad");}
- if(s.age>=75&&Math.random()<.1)s.health=clamp(s.health-15);
- if(s.age>=100||s.health<=0||(s.age>70&&Math.random()<.045)){s.alive=false;s.cause=s.health<=0?"Health complications":"Old age";log(`${s.name} passed away at age ${s.age} from ${s.cause.toLowerCase()}. Their story will be remembered.`,"bad");}
- else{
-  let available=events.filter(e=>s.age>=e.min&&s.age<=e.max);if(available.length&&Math.random()<.72){let e=pick(available);e.fx(s);["health","happy","smart","looks","discipline"].forEach(k=>s[k]=clamp(s[k]));log(e.text,e.type);}
+ s.age++;s.year++;
+ familyTick();
+ // Inflation and recessions alter the job market and investment returns.
+ if(Math.random()<(s.difficulty==="brutal"?.24:s.difficulty==="hard"?.16:.09)){
+  let inflation=rand(2,7);s.inflation=(s.inflation||0)+inflation;
+  log(`Inflation rose by ${inflation}%. Everyday costs are getting harder to manage.`,"bad");
+ }
+ if(Math.random()<(s.difficulty==="brutal"?.16:s.difficulty==="hard"?.11:.06)){
+  s.recession=2;s.happy=clamp(s.happy-5);log("A recession hit. Hiring slowed and investments may lose value.","bad");
+ }else if(s.recession>0)s.recession--;
+ if(s.investments){let rate=s.recession>0?rand(-20,-3):rand(-8,13);let change=Math.round(s.investments*rate/100);s.investments=Math.max(0,s.investments+change);log(`Your investment portfolio ${change>=0?"gained":"lost"} ${money(Math.abs(change))}.` ,change>=0?"good":"bad");}
+ if(s.house)s.houseValue=Math.round(s.houseValue*(1+rand(-3,6)/100));
+ if(s.car)s.carValue=Math.max(500,Math.round(s.carValue*.82));
+ s.health=clamp(s.health+rand(-5,2)-(s.age>65?rand(2,6):0));
+ s.happy=clamp(s.happy+rand(-6,3));s.smart=clamp(s.smart+(s.age<25?rand(0,2):rand(-1,1)));
+ s.looks=clamp(s.looks+(s.age>38?-rand(0,2):0));s.discipline=clamp(s.discipline+rand(-2,1));
+ s.stress=clamp((s.stress||0)+rand(-1,5)+(s.debt>0?5:0)+(s.job===0&&s.age>=18?4:0));
+ if(s.age===5)log("You started primary school. Attendance and grades now matter.","info");
+ if(s.age===13)log("Your teenage years begin. School performance will affect future options.","info");
+ if(s.age===16)log("You can now apply for part-time work.","info");
+ if(s.age===18)log("You became an adult. Your financial independence begins.","good");
+ if(s.age>=65&&Math.random()<.12)addCondition(pick(["Arthritis","High blood pressure","Heart condition"]),1);
+ if(s.condition&&s.health<35){s.health=clamp(s.health-8);s.medicalBills+=rand(500,2500);}
+ if(s.age>=100||s.health<=0||(s.age>68&&Math.random()<(s.difficulty==="brutal"?.085:s.difficulty==="hard"?.06:.035))){
+  s.alive=false;s.cause=s.health<=0?"Health complications":"Old age";
+  let estate=Math.max(0,netWorth()),beneficiary=s.will||"children";
+  if(beneficiary==="partner"&&s.partner){log(`${s.name}'s estate of ${money(estate)} was left to ${s.partner}.`,"special");}
+  else if(beneficiary==="charity"){log(`${s.name}'s estate of ${money(estate)} was donated to charity.`,"special");}
+  else if(beneficiary==="siblings"){log(`${s.name}'s estate of ${money(estate)} was left to their siblings.`,"special");}
+  else if(s.children>0){log(`${s.name}'s estate of ${money(estate)} was left to their children.`,"special");}
+  else {log(`There were no eligible named heirs. The estate of ${money(estate)} entered probate.`,"info");}
+  log(`${s.name} passed away at age ${s.age} from ${s.cause.toLowerCase()}. Their story will be remembered.`,"bad");
+ }else{
+  let available=events.filter(e=>s.age>=e.min&&s.age<=e.max);
+  if(available.length&&Math.random()<(s.difficulty==="brutal"?.9:s.difficulty==="hard"?.82:.68)){let e=pick(available);e.fx(s);["health","happy","smart","looks","discipline"].forEach(k=>s[k]=clamp(s[k]));log(e.text,e.type);}
+  if(s.wanted&&Math.random()<.25){s.prison+=1;s.criminalRecord++;s.wanted=false;log("Authorities caught up with you. You received another year in prison.","bad");}
   if(s.age>=18&&s.partner&&Math.random()<.035){s.happy=clamp(s.happy-7);log(`You and ${s.partner} had a disagreement. Communication will matter.`,"bad");}
-  if(s.wanted&&Math.random()<.25){s.prison+=rand(1,3);s.criminalRecord++;s.wanted=false;log("Authorities caught up with you. You received additional prison time.","bad");}
-  log(`You turned ${s.age}. ${salaryForLog()}`,"info");
+  log(`You turned ${s.age}. Your year included twelve monthly turns of bills, needs and events.`,"info");
  }
- checkAchievements();render();
+ checkAchievements();render();offerLifeChoice();
+}
+function offerLifeChoice(){
+ if(!s||!s.alive||s.age<10||Math.random()>.24)return;
+ const scenarios=[
+  {title:"A difficult opportunity",body:"A demanding opportunity could improve your future, but it will consume your time.",opts:[["Take it","Gain smarts and discipline, but lose happiness.",()=>{s.smart=clamp(s.smart+7);s.discipline=clamp(s.discipline+6);s.happy=clamp(s.happy-8);s.stress=clamp(s.stress+8)}],["Decline","Protect your free time.",()=>{s.happy=clamp(s.happy+4);s.discipline=clamp(s.discipline-2)}]]},
+  {title:"Unexpected financial pressure",body:"A close relative needs help paying an urgent bill.",opts:[["Help them","Pay $1,500 if possible; strengthen family ties.",()=>{let cost=Math.min(s.money,1500);s.money-=cost;if(cost<1500)addDebt(1500-cost,"You borrowed to help family.");s.happy=clamp(s.happy+7)}],["Say no","Keep your savings, but feel the strain.",()=>{s.happy=clamp(s.happy-5);s.stress=clamp(s.stress+5)}]]},
+  {title:"A tempting shortcut",body:"Someone offers you a shortcut to success. It could damage your reputation.",opts:[["Accept","Possible money, but a lasting risk.",()=>{if(Math.random()<.45){s.money+=3000;s.criminalRecord++;s.happy=clamp(s.happy+3);log("The shortcut left a mark on your record.","bad")}else{s.money+=1200;log("The shortcut worked, at least for now.","special")}}],["Walk away","Keep your record clean.",()=>{s.discipline=clamp(s.discipline+5);s.happy=clamp(s.happy+2)}]]}
+ ];
+ const sc=pick(scenarios);
+ openModal(`<h3>${sc.title}</h3><p class="muted">${sc.body}</p>${sc.opts.map((o,i)=>`<button class="choice" data-choice="${i}"><b>${o[0]}</b><span>${o[1]}</span></button>`).join("")}`);
+ $("modalContent").querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{sc.opts[Number(b.dataset.choice)][2]();log(`You chose: ${sc.opts[Number(b.dataset.choice)][0]}.`,"special");closeModal();render();});
 }
 function salaryForLog(){let p=jobs[s.job].salary;return p?`You earned ${money(p)} from your career.`:"Another year has passed.";}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
